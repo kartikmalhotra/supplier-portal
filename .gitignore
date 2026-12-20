@@ -1,0 +1,10 @@
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+*.log
+.env
+api/data/
+model-pipeline/source/
+web/public/bench-models/
