@@ -1,0 +1,60 @@
+{
+  "version": "4c6c2f179124",
+  "lods": {
+    "preview": {
+      "file": "cv-100-a.preview.glb",
+      "bytes": 419264,
+      "triangles": 26717
+    },
+    "full": {
+      "file": "cv-100-a.full.glb",
+      "bytes": 2375448,
+      "triangles": 123154
+    }
+  },
+  "source": {
+    "title": "Car Concept (Khronos glTF Sample Assets)",
+    "author": "Eric Chadwick, Darmstadt Graphics Group GmbH, 2024",
+    "licence": "CC-BY-4.0",
+    "url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/CarConcept",
+    "changes": "Khronos and 3D Commerce logos removed, paint variants removed, nodes renamed, geometry simplified, textures re-encoded as WebP, Meshopt compression."
+  },
+  "samplePins": {
+    "hood": {
+      "nodePath": "BodyUnderside/BodyHood",
+      "localPosition": [
+        0,
+        0.34321,
+        0.56961
+      ],
+      "localNormal": [
+        0,
+        0.40731,
+        0.91329
+      ],
+      "modelPosition": [
+        0,
+        0.74562,
+        2.03618
+      ]
+    },
+    "brakeDisc": {
+      "nodePath": "BodyUnderside/WheelFrontL/WheelFrontLBrakeDisc",
+      "localPosition": [
+        -0.06152,
+        -0.07751,
+        0.04999
+      ],
+      "localNormal": [
+        -1,
+        0,
+        0
+      ],
+      "modelPosition": [
+        0.91891,
+        0.29166,
+        1.45822
+      ]
+    }
+  }
+}
