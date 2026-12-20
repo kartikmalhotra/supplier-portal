@@ -1,0 +1,98 @@
+# One command starts everything:   docker compose up --build
+# Then open http://localhost:8080 . The README lists the seeded accounts.
+#
+# The secrets below are demo values so that the stack runs with no setup. A real deployment injects
+# TOKEN_SECRET and DOCSVC_TOKEN from the client's secret store and turns DEMO_MODE and ENABLE_SIM_CLOCK off.
+name: supplier-portal
+
+services:
+  mongo:
+    image: mongo:7.0
+    # A single-node replica set: multi-document transactions need one, and the API uses them so that
+    # a state change and its audit entry commit together.
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Initiates the replica set on first start, then reports healthy once this node is primary.
+      test:
+        - CMD-SHELL
+        - >
+          mongosh --quiet --eval "try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}) };
+          quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 3s
+      timeout: 10s
+      retries: 40
+      start_period: 5s
+
+  docsvc:
+    build:
+      context: .
+      dockerfile: docsvc/Dockerfile
+      target: runtime
+    environment:
+      DOCSVC_TOKEN: ${DOCSVC_TOKEN:-demo-document-service-token-change-me}
+      MAX_UPLOAD_MB: "30"
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: runtime
+    depends_on:
+      mongo:
+        condition: service_healthy
+      # Deliberately "started", not "healthy": the API must come up, accept uploads and queue them
+      # even when the document service is down. See the failure sequence in the design document.
+      docsvc:
+        condition: service_started
+    environment:
+      MONGO_URL: mongodb://mongo:27017/?replicaSet=rs0
+      MONGO_DB: portal
+      TOKEN_SECRET: ${TOKEN_SECRET:-demo-token-secret-change-me-0123456789abcdef}
+      DOCSVC_URL: http://docsvc:8000
+      DOCSVC_TOKEN: ${DOCSVC_TOKEN:-demo-document-service-token-change-me}
+      DEMO_MODE: "true"
+      ENABLE_SIM_CLOCK: "true"
+      BUSINESS_TIMEZONE: Asia/Tokyo
+    volumes:
+      - files:/data/files
+    ports:
+      - "${API_PORT:-4000}:4000"
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+
+  # ---- tests, run on demand ----------------------------------------------------------------------
+  #   docker compose --profile test run --rm api-test
+  #   docker compose --profile test run --rm docsvc-test
+  api-test:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: test
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      # Each test file creates and drops its own database, so the demo data is never touched.
+      MONGO_URL: mongodb://mongo:27017/?replicaSet=rs0
+
+  docsvc-test:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: docsvc/Dockerfile
+      target: test
+
+volumes:
+  mongo-data:
+  files:
