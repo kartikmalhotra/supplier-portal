@@ -1,0 +1,113 @@
+{
+  "engine": {
+    "name": "workbook-rules",
+    "version": "1.0.0"
+  },
+  "sheet": "Quotation",
+  "currency": {
+    "value": "EUR",
+    "raw": null,
+    "confidence": 0.9,
+    "reasons": [],
+    "source": {
+      "sheet": "Quotation",
+      "cell": "D6",
+      "header": "Unit price (EUR)"
+    }
+  },
+  "lines": [
+    {
+      "partNumber": "CV-100-A",
+      "row": 7,
+      "fields": {
+        "material": {
+          "value": 17.9,
+          "raw": null,
+          "confidence": 0.95,
+          "reasons": [],
+          "source": {
+            "sheet": "Quotation",
+            "cell": "E7",
+            "header": "Raw material"
+          }
+        },
+        "process": {
+          "value": 10.2,
+          "raw": null,
+          "confidence": 0.95,
+          "reasons": [],
+          "source": {
+            "sheet": "Quotation",
+            "cell": "F7",
+            "header": "Conversion cost"
+          }
+        },
+        "overhead": {
+          "value": 4.35,
+          "raw": null,
+          "confidence": 0.95,
+          "reasons": [],
+          "source": {
+            "sheet": "Quotation",
+            "cell": "I7",
+            "header": "Overheads"
+          }
+        },
+        "tooling": {
+          "value": 1.1,
+          "raw": null,
+          "confidence": 0.95,
+          "reasons": [],
+          "source": {
+            "sheet": "Quotation",
+            "cell": "G7",
+            "header": "Tooling amortisation"
+          }
+        },
+        "logistics": {
+          "value": 2.65,
+          "raw": null,
+          "confidence": 0.95,
+          "reasons": [],
+          "source": {
+            "sheet": "Quotation",
+            "cell": "H7",
+            "header": "Freight & packaging"
+          }
+        },
+        "margin": {
+          "value": 3.05,
+          "raw": null,
+          "confidence": 0.95,
+          "reasons": [],
+          "source": {
+            "sheet": "Quotation",
+            "cell": "J7",
+            "header": "Profit"
+          }
+        },
+        "total": {
+          "value": 39.25,
+          "raw": null,
+          "confidence": 0.95,
+          "reasons": [],
+          "source": {
+            "sheet": "Quotation",
+            "cell": "D7",
+            "header": "Unit price (EUR)"
+          }
+        }
+      }
+    }
+  ],
+  "documentFlags": [],
+  "unmappedColumns": [
+    "No.",
+    "Remarks"
+  ],
+  "summary": {
+    "lines": 1,
+    "fields": 8,
+    "flagged": 0
+  }
+}

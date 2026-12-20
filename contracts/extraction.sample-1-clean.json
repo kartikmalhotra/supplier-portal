@@ -1,0 +1,110 @@
+{
+  "engine": {
+    "name": "workbook-rules",
+    "version": "1.0.0"
+  },
+  "sheet": "Cost Breakdown",
+  "currency": {
+    "value": "EUR",
+    "raw": null,
+    "confidence": 0.99,
+    "reasons": [],
+    "source": {
+      "sheet": "Cost Breakdown",
+      "cell": "B6",
+      "header": "Currency"
+    }
+  },
+  "lines": [
+    {
+      "partNumber": "CV-100-A",
+      "row": 10,
+      "fields": {
+        "material": {
+          "value": 18.4,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "C10",
+            "header": "Material"
+          }
+        },
+        "process": {
+          "value": 9.75,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "D10",
+            "header": "Process"
+          }
+        },
+        "overhead": {
+          "value": 4.1,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "E10",
+            "header": "Overhead"
+          }
+        },
+        "tooling": {
+          "value": 1.25,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "F10",
+            "header": "Tooling"
+          }
+        },
+        "logistics": {
+          "value": 2.3,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "G10",
+            "header": "Logistics"
+          }
+        },
+        "margin": {
+          "value": 3.2,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "H10",
+            "header": "Margin"
+          }
+        },
+        "total": {
+          "value": 39.0,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "I10",
+            "header": "Total unit price"
+          }
+        }
+      }
+    }
+  ],
+  "documentFlags": [],
+  "unmappedColumns": [],
+  "summary": {
+    "lines": 1,
+    "fields": 8,
+    "flagged": 0
+  }
+}

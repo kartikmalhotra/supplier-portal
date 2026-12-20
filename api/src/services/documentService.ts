@@ -12,7 +12,7 @@ import { z } from 'zod';
 const reasonSchema = z.object({
   code: z.string(),
   message: z.string(),
-  params: z.record(z.string(), z.unknown()).optional(),
+  params: z.record(z.string(), z.unknown()).nullish(),
 });
 
 const sourceSchema = z.object({ sheet: z.string(), cell: z.string(), header: z.string().nullish() }).nullish();

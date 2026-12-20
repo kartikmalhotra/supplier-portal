@@ -1,0 +1,12 @@
+[project]
+name = "supplier-portal-docsvc"
+version = "1.0.0"
+description = "Reads supplier cost breakdown workbooks and returns fields with a confidence and reasons for doubt"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 160

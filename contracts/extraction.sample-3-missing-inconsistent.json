@@ -1,0 +1,145 @@
+{
+  "engine": {
+    "name": "workbook-rules",
+    "version": "1.0.0"
+  },
+  "sheet": "Cost Breakdown",
+  "currency": {
+    "value": "USD",
+    "raw": null,
+    "confidence": 0.99,
+    "reasons": [
+      {
+        "code": "CURRENCY_MISMATCH",
+        "message": "The quote is in USD. The RFQ asks for EUR.",
+        "params": {
+          "quoted": "USD",
+          "expected": "EUR"
+        }
+      }
+    ],
+    "source": {
+      "sheet": "Cost Breakdown",
+      "cell": "B6",
+      "header": "Currency"
+    }
+  },
+  "lines": [
+    {
+      "partNumber": "CV-100-A",
+      "row": 10,
+      "fields": {
+        "material": {
+          "value": 14.2,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "C10",
+            "header": "Material"
+          }
+        },
+        "process": {
+          "value": 9.8,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "D10",
+            "header": "Process"
+          }
+        },
+        "overhead": {
+          "value": null,
+          "raw": "TBD",
+          "confidence": 0.0,
+          "reasons": [
+            {
+              "code": "NOT_A_NUMBER",
+              "message": "Overhead contains \"TBD\", which is not an amount.",
+              "params": null
+            }
+          ],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "E10",
+            "header": "Overhead"
+          }
+        },
+        "tooling": {
+          "value": 2.1,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "F10",
+            "header": "Tooling"
+          }
+        },
+        "logistics": {
+          "value": null,
+          "raw": null,
+          "confidence": 0.0,
+          "reasons": [
+            {
+              "code": "MISSING_VALUE",
+              "message": "Logistics is empty.",
+              "params": null
+            }
+          ],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "G10",
+            "header": "Logistics"
+          }
+        },
+        "margin": {
+          "value": 3.0,
+          "raw": null,
+          "confidence": 0.99,
+          "reasons": [],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "H10",
+            "header": "Margin"
+          }
+        },
+        "total": {
+          "value": 41.0,
+          "raw": null,
+          "confidence": 0.3,
+          "reasons": [
+            {
+              "code": "TOTAL_MISMATCH",
+              "message": "Total 41 cannot be checked: Overhead, Logistics missing. The components given add up to 29.1.",
+              "params": {
+                "total": 41.0,
+                "sum": 29.1,
+                "delta": 11.9,
+                "missing": [
+                  "overhead",
+                  "logistics"
+                ]
+              }
+            }
+          ],
+          "source": {
+            "sheet": "Cost Breakdown",
+            "cell": "I10",
+            "header": "Total unit price"
+          }
+        }
+      }
+    }
+  ],
+  "documentFlags": [],
+  "unmappedColumns": [],
+  "summary": {
+    "lines": 1,
+    "fields": 8,
+    "flagged": 4
+  }
+}

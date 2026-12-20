@@ -13,7 +13,7 @@ export interface Reason {
   /** Stable code, for example MISSING_VALUE. The front end localises by code. */
   code: string;
   message: string;
-  params?: Record<string, unknown>;
+  params?: Record<string, unknown> | null;
 }
 
 export interface Extracted<T> {
