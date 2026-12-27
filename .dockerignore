@@ -6,3 +6,5 @@
 **/.venv
 model-pipeline/source
 *.log
+web/public/bench-models
+docs

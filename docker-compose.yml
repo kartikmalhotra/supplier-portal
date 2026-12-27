@@ -64,6 +64,7 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
+      target: runtime
     depends_on:
       api:
         condition: service_healthy
@@ -73,6 +74,7 @@ services:
   # ---- tests, run on demand ----------------------------------------------------------------------
   #   docker compose --profile test run --rm api-test
   #   docker compose --profile test run --rm docsvc-test
+  #   docker compose --profile test run --rm web-test
   api-test:
     profiles: ["test"]
     build:
@@ -91,6 +93,13 @@ services:
     build:
       context: .
       dockerfile: docsvc/Dockerfile
+      target: test
+
+  web-test:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: web/Dockerfile
       target: test
 
 volumes:
