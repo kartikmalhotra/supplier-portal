@@ -22,7 +22,7 @@ Model version (first 12 hex digits of the SHA-256 of the full file): `4c6c2f1791
 
 ## Steps
 
-1. **Prepare** (once): remove paint variants and trade-mark logos, give every node a unique plain name.
+1. **Prepare** (once): remove paint variants and trade-mark logos, give every node a unique plain name, and split every node that carries geometry into a part node and a mesh holder.
 2. **Full**: weld, simplify (ratio 0.5, error limit 0.05 % of model size), textures to WebP at 1024 px at most, quantise, Meshopt (medium).
 3. **Preview**: drop textures and extended material properties, weld, simplify (ratio 0.04, error limit 2 %), quantise to 12 bits, Meshopt (high).
 

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { isWorkingDay } from '../../src/domain/workingDays.js';
 import { resetDemoData, seedDemoData } from '../../src/seed/seed.js';
+import { AuditLog } from '../../src/services/audit.js';
 import { createWorld, extraction, id, PART_NUMBER, sendRfqTo, uploadAndExtract, type World } from '../helpers.js';
 
 describe('audit log', () => {
@@ -76,6 +77,39 @@ describe('audit log', () => {
     expect(await verify()).toMatchObject({ ok: false, problem: expect.stringContaining('chain head') });
     await world.ctx.c.audit.insertOne(last!);
     expect(await verify()).toMatchObject({ ok: true });
+  });
+
+  it('puts state changes made at the same moment into one order, within one process and across two', async () => {
+    const headSeq = async () => (await world.ctx.c.auditHead.findOne({ _id: 'head' }))?.seq ?? 0;
+
+    // One API process: two supplier state changes arrive together. Both succeed and take the next two numbers.
+    const start = await headSeq();
+    const [unblock, block] = await Promise.all([
+      world.as('manager').post(`/api/suppliers/${id(world.suppliers.delta)}/transitions`, { event: 'unblock' }),
+      world.as('manager').post(`/api/suppliers/${id(world.suppliers.echo)}/transitions`, { event: 'block' }),
+    ]);
+    expect([unblock.status, block.status]).toEqual([200, 200]);
+    const pair = await world.ctx.c.audit.find({ seq: { $gt: start } }).sort({ seq: 1 }).toArray();
+    expect(pair.map((e) => e.seq)).toEqual([start + 1, start + 2]);
+    expect(pair.map((e) => e.entity.id).sort()).toEqual([id(world.suppliers.delta), id(world.suppliers.echo)].sort());
+    expect(pair[1]?.prevHash).toBe(pair[0]?.hash);
+
+    // Two API processes on one database. A second AuditLog has its own in-process queue, so only MongoDB can
+    // order the two. Transactions that overlap collide on the chain head (and on the unique sequence number);
+    // the database rolls the later one back and the driver runs it again, behind the one that committed.
+    const otherProcess = new AuditLog(world.ctx.database, world.ctx.clock);
+    const write = (log: AuditLog, name: string) =>
+      log.transaction(async (tx) => {
+        await world.ctx.c.settings.updateOne({ _id: `ordering-${name}` }, { $set: { value: name } }, { upsert: true, session: tx.session });
+        tx.audit({ actor: { kind: 'system', name }, action: 'test.simultaneous', entity: { type: 'test', id: name } });
+      });
+    const before = await headSeq();
+    await Promise.all(Array.from({ length: 8 }, (_, i) => write(i % 2 === 0 ? world.ctx.audit : otherProcess, `writer-${i}`)));
+    const entries = await world.ctx.c.audit.find({ seq: { $gt: before } }).sort({ seq: 1 }).toArray();
+    expect(entries.map((e) => e.seq)).toEqual(Array.from({ length: 8 }, (_, i) => before + 1 + i));
+    expect(new Set(entries.map((e) => e.entity.id)).size).toBe(8);
+    expect(await world.ctx.c.settings.countDocuments({ _id: { $regex: /^ordering-/ } })).toBe(8);
+    expect(await verify()).toMatchObject({ ok: true, entries: before + 8 });
   });
 });
 
