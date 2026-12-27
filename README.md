@@ -149,7 +149,7 @@ The brief says to state assumptions and proceed. These are the ones that shaped 
 
 ## The plan and what was built
 
-The plan as sent on 20 December is in `docs/plan/`. Cloudworx replied on 27 December with four comments.
+The plan as sent on 20 December is in `docs/plan/`. The reviewers replied on 27 December with four comments.
 
 | Plan step | State |
 | --- | --- |

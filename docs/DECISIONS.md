@@ -1,6 +1,6 @@
 # Decisions
 
-Cloudworx asked for a short record of the decisions I made myself. This file keeps two kinds apart, because most of the design was proposed by the AI agent I worked with.
+The reviewers asked for a short record of the decisions I made myself. This file keeps two kinds apart, because most of the design was proposed by the AI agent I worked with.
 
 - **Part 1** lists decisions I made myself.
 - **Part 2** lists the design decisions the agent (Claude) made while building, each with its reason and the alternative it set aside. Every entry carries a status. It starts as *proposed by Claude*. When I have gone through an entry it becomes *kept* or *changed*, with the date and, for a change, what I changed and why.
@@ -12,7 +12,7 @@ Cloudworx asked for a short record of the decisions I made myself. This file kee
 | 20 Dec 2026 | Build the assignment end to end with an AI coding agent, and say so in the plan and the README. |
 | 20 Dec 2026 | Send the implementation plan as a plain two-page PDF from my own mailbox. |
 | 20 Dec 2026 | Stop building once the plan was sent and wait for the review, as the brief asks. Keep the work so far in a private repository. |
-| 27 Dec 2026 | Resume the build after Cloudworx's reply, following their four comments. |
+| 27 Dec 2026 | Resume the build after the reviewers' reply, following their four comments. |
 
 ## Part 2: design decisions made during the build
 
@@ -116,7 +116,7 @@ Status: proposed by Claude.
 ### Scope
 
 **D20. The two plus items to finish are model optimisation and live updates.**
-Why: Cloudworx put model optimisation ahead of the second language. Live updates are on the required path already (the supplier's upload status), so finishing them strengthens required work. Japanese was dropped. Award and escalation were already in the API; the README says what I would change about them.
+Why: the reviewers put model optimisation ahead of the second language. Live updates are on the required path already (the supplier's upload status), so finishing them strengthens required work. Japanese was dropped. Award and escalation were already in the API; the README says what I would change about them.
 Status: proposed by Claude, 27 Dec 2026.
 
 **D21. Demo conveniences are behind two switches.**
