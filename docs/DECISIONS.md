@@ -14,6 +14,7 @@ The reviewers asked for a short record of the decisions I made myself. This file
 | 20 Dec 2026 | Stop building once the plan was sent and wait for the review, as the brief asks. Keep the work so far in a private repository. |
 | 27 Dec 2026 | Resume the build after the reviewers' reply, following their four comments. |
 | 28 Dec 2026 | Have the technology choices checked against current releases before submitting. The result is D22 to D24. |
+| 28 Dec 2026 | Submit without a hosted copy. The brief asks for a repository the reviewers run themselves, and a link served from my laptop would die whenever it sleeps. I offer to show it running instead. |
 
 ## Part 2: design decisions made during the build
 
