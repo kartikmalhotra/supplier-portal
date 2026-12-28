@@ -1,0 +1,29 @@
+# Every package the document service installs, at the exact version the tests ran with (Python 3.14).
+# requirements.txt names what the service uses; this file pins what those packages pull in, so a build next
+# month installs the same code as today. Regenerate with:  docker compose --profile test run --rm docsvc-test pip freeze
+annotated-doc==0.0.7
+annotated-types==0.9.0
+anyio==4.16.0
+click==8.5.1
+defusedxml==0.7.1
+et_xmlfile==2.0.0
+fastapi==0.169.1
+h11==0.16.0
+httpcore2==2.18.2
+httpx2==2.18.2
+idna==3.22
+iniconfig==2.3.1
+openpyxl==3.1.5
+opentelemetry-api==1.46.2
+packaging==26.4
+pluggy==1.7.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+Pygments==2.21.1
+pytest==9.2.0
+python-multipart==0.0.37
+starlette==1.11.2
+truststore==0.10.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.58.0

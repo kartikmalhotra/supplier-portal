@@ -8,7 +8,8 @@
  * It walks the whole path through the same edge the browser uses: create an RFQ, approve, send,
  * upload workbooks that the real document service reads, correct and confirm as the buyer, try to
  * cross from one supplier to another, move the clock past the deadline, and verify the audit chain.
- * It changes the demo data and the simulated clock, and puts both back at the end unless --keep is given.
+ * It resets the demo data and the simulated clock before it starts, so anything entered by hand is lost,
+ * and puts both back at the end unless --keep is given.
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -111,6 +112,13 @@ async function main() {
   console.log(`Checking ${BASE}`);
   const health = await waitForStack();
   check('API, database and document service are up', health.status === 'ok' && health.docsvc === true, JSON.stringify(health));
+
+  // Start from the seeded state, so the checks do not depend on what was clicked by hand before.
+  // A reset ends every session, so everyone signs in after it.
+  const first = await signIn('buyer@oem.example');
+  await call(first.token, 'POST', '/dev/clock/reset');
+  await call(first.token, 'POST', '/dev/reset');
+  console.log('Clock and demo data set to their starting state.');
 
   const buyer = await signIn('buyer@oem.example');
   const manager = await signIn('manager@oem.example');

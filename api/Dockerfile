@@ -1,6 +1,6 @@
 # Build context is the repository root (see docker-compose.yml): the image also needs /samples.
 
-FROM node:24-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app/api
 COPY api/package.json api/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -19,7 +19,7 @@ COPY api/tsconfig.json api/tsconfig.build.json ./
 COPY api/src ./src
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 ENV NODE_ENV=production PORT=4000 FILES_DIR=/data/files ASSETS_DIR=/app/api/assets SAMPLES_DIR=/app/samples
 WORKDIR /app/api
 COPY --from=build /app/api/node_modules ./node_modules

@@ -9,7 +9,22 @@ Three services and a database:
 | `web` | React and TypeScript front end with a React Three Fiber viewer, served by nginx, which also proxies `/api` and `/ws` |
 | `api` | Node, Express and TypeScript. MongoDB is the system of record. Owns workflow, isolation, deadlines, audit and the extraction queue |
 | `docsvc` | Python and FastAPI. Reads a cost breakdown workbook and returns figures with a confidence and a reason for every doubt. Stateless |
-| `mongo` | MongoDB 7 as a single-node replica set, so a state change and its audit entry commit in one transaction |
+| `mongo` | MongoDB 8.0 as a single-node replica set, so a state change and its audit entry commit in one transaction |
+
+## Technology
+
+The brief fixes the main choices: React with TypeScript, three.js through React Three Fiber, a Node and Express API with MongoDB as the system of record, a separate Python service for documents, glTF models, and one `docker compose up`. The rest was chosen. Versions were checked against each project's release pages on 28 December 2026.
+
+| Layer | Used | Why |
+| --- | --- | --- |
+| Runtimes | Node 26, Python 3.14, MongoDB 8.0, nginx 1.30 | The newest release line of each that has long-term support and has been out for at least six months. MongoDB 9.0 (September 2026) and Python 3.15 (October 2026) are newer and left for later |
+| API | Express 5, TypeScript 7, the MongoDB driver without an object mapper, Zod, jose, ws, pino | The driver gives direct control of transactions and conditional updates, which the state and audit rules rest on. Zod validates every request |
+| Document service | FastAPI, Pydantic, openpyxl, defusedxml | openpyxl reads `.xlsx` without Excel. With defusedxml installed it refuses XML built to exhaust memory; a test uploads such a file |
+| Front end | React 19, Vite 8, TanStack Query, zustand, React Router | TanStack Query holds server state, and live events invalidate it. zustand holds the viewer's state outside React rendering |
+| 3D | three.js, React Three Fiber, drei; glTF Transform and meshoptimizer in the model pipeline | Fixed by the brief. In the pipeline, glTF Transform rewrites the model and meshoptimizer simplifies and compresses it |
+| Tests | Vitest and supertest, pytest | |
+
+Every dependency is pinned to an exact version: lock files for Node, and `docsvc/constraints.txt` for everything the Python packages pull in. `npm audit` and `pip-audit` reported no known vulnerabilities on 28 December 2026.
 
 ## Run it
 
@@ -51,7 +66,7 @@ The seed also creates `RFQ-2026-0001` for part `CV-100-A`, sent to Kestrel and N
 7. **Upload a broken workbook.** `samples/broken-not-a-workbook.xlsx` is refused at upload. `samples/broken-truncated.xlsx` is stored, fails with a reason, and the previous version stays in force.
 8. **Audit log.** As the manager, *Audit log*, then *Verify chain*.
 
-`node scripts/smoke.mjs` does all of this from the command line against the running stack: 44 checks, Node 22 or newer, no dependencies. Run it in a second terminal, or start the stack with `-d` first. It waits up to a minute for the stack to answer, and puts the clock and the demo data back when it is done.
+`node scripts/smoke.mjs` does all of this from the command line against the running stack: 44 checks, Node 22 or newer, no dependencies. Run it in a second terminal, or start the stack with `-d` first. It waits up to a minute for the stack to answer. It sets the clock and the demo data back to their starting state before it starts and again when it is done, so anything entered by hand is lost.
 
 ## Click count: from the RFQ list to a sent RFQ
 
@@ -197,6 +212,7 @@ The API and the document service were built before the plan was reviewed. Two pl
 - Pins are anchored to a part node that sits above the mesh, not to the mesh itself. Mesh compression puts a decode transform on the mesh node, and that transform differs between levels of detail; the part node's frame does not.
 - Textures are WebP, not KTX2. No KTX2 encoder was available where the model was built. KTX2 stays compressed in graphics memory, which matters for the 80 MB models of the real system; the design document covers it.
 - The plan's cut order put model optimisation first to go and the second language after it. The review reversed that.
+- The plan named Node 24, MongoDB 7 and Python 3.13, and the first build used them with nginx 1.28. A check against the release pages on 28 December moved all four: Node 26 has been the long-term release since October 2026, nginx 1.28 stopped getting fixes in April 2026, and MongoDB 7.0 ends in August 2027. The versions had been taken from memory, not looked up.
 
 ## Decisions
 

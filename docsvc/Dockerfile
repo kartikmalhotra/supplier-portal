@@ -1,10 +1,10 @@
 # Build context is the repository root (see docker-compose.yml).
 
-FROM python:3.13-slim AS runtime
+FROM python:3.14-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
-COPY docsvc/requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+COPY docsvc/requirements.txt docsvc/constraints.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt
 COPY docsvc/app ./app
 RUN useradd --system --uid 10001 --no-create-home docsvc
 USER docsvc
@@ -18,7 +18,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--worker
 FROM runtime AS test
 USER root
 COPY docsvc/requirements-dev.txt docsvc/pyproject.toml ./
-RUN pip install --no-cache-dir -r requirements-dev.txt
+RUN pip install --no-cache-dir -r requirements-dev.txt -c constraints.txt
 COPY docsvc/tests ./tests
 COPY samples /samples
 COPY contracts /contracts

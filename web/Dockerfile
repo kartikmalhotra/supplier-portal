@@ -1,6 +1,6 @@
 # Build context is the repository root (see docker-compose.yml).
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -12,7 +12,7 @@ RUN npm run build
 FROM build AS test
 CMD ["npm", "test"]
 
-FROM nginx:1.28-alpine AS runtime
+FROM nginx:1.30-alpine AS runtime
 COPY web/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY web/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/web/dist /usr/share/nginx/html

@@ -7,7 +7,7 @@ name: supplier-portal
 
 services:
   mongo:
-    image: mongo:7.0
+    image: mongo:8.0
     # A single-node replica set: multi-document transactions need one, and the API uses them so that
     # a state change and its audit entry commit together.
     command: ["--replSet", "rs0", "--bind_ip_all"]

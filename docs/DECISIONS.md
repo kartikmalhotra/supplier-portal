@@ -13,6 +13,7 @@ The reviewers asked for a short record of the decisions I made myself. This file
 | 20 Dec 2026 | Send the implementation plan as a plain two-page PDF from my own mailbox. |
 | 20 Dec 2026 | Stop building once the plan was sent and wait for the review, as the brief asks. Keep the work so far in a private repository. |
 | 27 Dec 2026 | Resume the build after the reviewers' reply, following their four comments. |
+| 28 Dec 2026 | Have the technology choices checked against current releases before submitting. The result is D22 to D24. |
 
 ## Part 2: design decisions made during the build
 
@@ -123,3 +124,21 @@ Status: proposed by Claude, 27 Dec 2026.
 `DEMO_MODE` lists the seeded accounts on the sign-in page and allows the data reset. `ENABLE_SIM_CLOCK` allows moving the clock. Both are on in the compose file and off by default in the API's configuration.
 Why: the reviewers need to switch roles and cross deadlines quickly; production must not have either.
 Status: proposed by Claude.
+
+### Technology
+
+**D22. Runtimes follow the newest long-term release line that has been out for at least six months.**
+On 28 December 2026 that is Node 26, Python 3.14, MongoDB 8.0 and nginx 1.30.
+Why: a line in long-term support keeps getting fixes for years, and six months in the field means its first faults have been found by others. The first build used Node 24, Python 3.13, MongoDB 7.0 and nginx 1.28, taken from memory. Checked against the release pages, nginx 1.28 had stopped getting fixes in April 2026 and MongoDB 7.0 ends in August 2027. All tests pass on the new versions, and MongoDB 8.0 starts on data that 7.0 wrote.
+Set aside: MongoDB 9.0 (September 2026) and Python 3.15 (October 2026), which are newer than six months.
+Status: proposed by Claude, 28 Dec 2026.
+
+**D23. Every dependency is pinned to an exact version, including what the Python packages pull in.**
+Why: "starts on the first try" has to hold next month as well. Node has lock files. For Python, `requirements.txt` names what the service uses and `constraints.txt` pins the rest to the versions the tests ran with.
+Set aside: version ranges, which let a build pick up a release nobody tested.
+Status: proposed by Claude, 28 Dec 2026.
+
+**D24. The design document names Ceph Object Gateway for file storage and the current releases of the two models.**
+Why: the design needs versioning, object lock and encryption from its object storage. MinIO, the usual answer, archived its community edition in 2026 and no longer fixes it. Ceph Object Gateway is maintained and has all three. The models are PaddleOCR-VL-1.6 and Qwen3.5-9B, the current releases of the two families, both under Apache 2.0.
+Set aside: MinIO's commercial edition; Garage, which lacks versioning and object lock; Qwen 4, which began on 4 December 2026 with a single 35B model.
+Status: proposed by Claude, 28 Dec 2026.
