@@ -104,13 +104,16 @@ function useModel(part: Part | undefined, sourceUrl: string | undefined): { mode
     const abort = new AbortController();
     let cancelled = false;
     let shown: LoadedModel | null = null;
+    // The address names the model version. The server lets the browser keep such a file for good, and a new
+    // revision of the part gets a new address, so an old model can never be shown from the cache.
+    const modelUrl = (lod: 'preview' | 'full') => `/parts/${part.id}/model?lod=${lod}&v=${encodeURIComponent(part.model.version)}`;
     const steps: { lod: Lod; bytes: number; fetch: (onProgress: (loaded: number) => void) => Promise<ArrayBuffer> }[] = sourceUrl
       ? [{ lod: 'source', bytes: 0, fetch: async (p) => readWithProgress(await fetch(sourceUrl, { signal: abort.signal }), p) }]
       : [
           ...(part.model.lods.preview
-            ? [{ lod: 'preview' as const, bytes: part.model.lods.preview.bytes, fetch: (p: (n: number) => void) => getBinary(`/parts/${part.id}/model?lod=preview`, p, abort.signal) }]
+            ? [{ lod: 'preview' as const, bytes: part.model.lods.preview.bytes, fetch: (p: (n: number) => void) => getBinary(modelUrl('preview'), p, abort.signal) }]
             : []),
-          { lod: 'full' as const, bytes: part.model.lods.full.bytes, fetch: (p: (n: number) => void) => getBinary(`/parts/${part.id}/model?lod=full`, p, abort.signal) },
+          { lod: 'full' as const, bytes: part.model.lods.full.bytes, fetch: (p: (n: number) => void) => getBinary(modelUrl('full'), p, abort.signal) },
         ];
     useViewer.setState((s) => ({ shown: null, error: null, loads: s.loads.filter((l) => !steps.some((step) => step.lod === l.lod)) }));
 

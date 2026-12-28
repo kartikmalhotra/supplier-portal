@@ -29,7 +29,7 @@ const commentBody = z.object({
     .optional(),
 });
 
-const modelQuery = z.object({ lod: z.enum(['preview', 'full']).default('full') });
+const modelQuery = z.object({ lod: z.enum(['preview', 'full']).default('full'), v: z.string().max(64).optional() });
 
 /**
  * Routes both sides use. Each one resolves what the caller may see from its Scope, so the same URL
@@ -43,15 +43,18 @@ export function registerSharedRoutes(r: PolicyRouter, ctx: AppContext): void {
 
   r.get('/parts/:id/model', ANY_USER, 'Part model as GLB, by level of detail', async (req, res) => {
     const part = await requirePart(ctx, scopeOf(req.auth), idParam(req.params.id));
-    const { lod } = parse(modelQuery, req.query);
+    const { lod, v } = parse(modelQuery, req.query);
     const entry = part.model.lods[lod] ?? part.model.lods.full;
     const file = path.join(ctx.config.ASSETS_DIR, 'models', path.basename(entry.file));
     const info = await stat(file).catch(() => null);
     if (!info) throw notFound('Model file');
 
-    // The URL carries the model version, so the bytes behind it never change: cache hard, in the browser only.
+    // A URL that names the current model version (?v=) always returns the same bytes, so the browser may keep
+    // them for good. Any other URL (no version, or the version of an earlier revision) is checked with the
+    // server every time, so nobody is shown an old model after a part is revised. Never cached by a proxy.
     const etag = `"${part.model.version}-${lod}"`;
-    res.set({ ETag: etag, 'Cache-Control': 'private, max-age=31536000, immutable' });
+    const pinned = v === part.model.version;
+    res.set({ ETag: etag, 'Cache-Control': pinned ? 'private, max-age=31536000, immutable' : 'private, no-cache' });
     if (req.get('if-none-match') === etag) {
       res.status(304).end();
       return;

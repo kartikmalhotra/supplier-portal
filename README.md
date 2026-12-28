@@ -23,6 +23,8 @@ Add `-d` to run it in the background and keep the terminal: `docker compose up -
 
 If Docker answers `unknown flag: --build`, its Compose plugin is missing. That is common with Colima or a Docker installed from Homebrew alone. Run `brew install docker-compose docker-buildx`, then do what Homebrew prints after the install so that Docker finds the two plugins. `docker compose version` should then print a version.
 
+Run so far on Linux (x86-64) and on macOS with Apple silicon: build, start and the 44 checks of `scripts/smoke.mjs` on both.
+
 The sign-in page lists the seeded accounts; one click signs in. The password for all of them is `demo-portal`.
 
 | Account | Role |
@@ -77,9 +79,18 @@ The viewer fetches the preview, shows it, then fetches the full model and swaps 
 
 ### Measured load time and frame time
 
-Measured on 27 December 2026 in the viewer itself, with its *Measurements* panel.
+Measured in the viewer itself, with its *Measurements* panel, on two machines.
 
-**Hardware: a cloud virtual machine with 2 virtual CPUs and no graphics adapter.** Headless Chrome 158, WebGL through ANGLE on Mesa llvmpipe, which draws on the CPU. Canvas 1398 × 678 pixels, pixel ratio 1, cold cache.
+**A laptop with Apple M5 graphics, 28 December 2026.** MacBook Air, Chrome 159, WebGL through ANGLE on Metal, on a 1920 × 1080 display at 120 Hz. Canvas 1107 × 597 pixels, pixel ratio 1. The stack ran on the same laptop, so there is no network in these numbers.
+
+| | Optimised model |
+| --- | --- |
+| Model on screen, first load | preview 0.76 s, full 2.04 s |
+| Model on screen, second load, with the files in the browser cache | preview 0.39 s, full 0.44 s |
+| Frame time over a 180-frame camera turn, full model, three runs | 8.3 ms average in each run, 8.9 to 9.1 ms at the 95th percentile (120 frames a second) |
+| Triangles drawn per frame, draw calls | 130,177 in 118 |
+
+**A cloud virtual machine with 2 virtual CPUs and no graphics adapter, 27 December 2026.** Headless Chrome 158, WebGL through ANGLE on Mesa llvmpipe, which draws on the CPU. Canvas 1398 × 678 pixels, pixel ratio 1, cold cache.
 
 | | Unoptimised source | Optimised |
 | --- | --- | --- |
@@ -91,9 +102,11 @@ Measured on 27 December 2026 in the viewer itself, with its *Measurements* panel
 
 What these numbers show and what they do not:
 
+- On the laptop the frame rate is the refresh rate of the display. The model is not what limits it there, and the numbers do not show how much is to spare.
+- **I have not measured on Intel-class integrated graphics**, the kind the design document sets its frame-rate target for. An Apple M5 is much faster than that. To measure on another machine: open the 3D tab, tick *Measurements*, press *Measure frame time*, then *Copy as text*. The copied lines name the graphics adapter the browser reports.
 - The slow-link row is limited by the network, so it carries over to real machines: something is on screen after 2 seconds instead of 20, and full detail after under 7.
-- The frame times come from a machine that draws on its CPU. They show that the optimised model costs about a quarter less to draw, and nothing about the frame rate on a laptop. **I have not yet measured on integrated graphics.** To do it: open the 3D tab, tick *Measurements*, press *Measure frame time*, then *Copy as text*. The copied line names the graphics adapter the browser reports.
-- On the local network the preview was downloaded and decoded in under 0.1 seconds. The rest of its 2 seconds is WebGL start-up, lighting set-up and the first frame, all on the CPU on this machine.
+- The frame times of the virtual machine come from drawing on its CPU. They show that the optimised model costs about a quarter less to draw, and nothing about a laptop.
+- On a fast network, download is the small part of a first load. On the laptop the two files arrived in under 0.03 seconds. Decoding the full model took 0.71 seconds on the first load and 0.06 on the second. The remainder is WebGL start-up, lighting set-up and the first frame.
 - The viewer code is a separate 1.03 MB chunk (276 kB gzipped) that is fetched only when a 3D tab is opened.
 
 To repeat the before and after comparison, the unoptimised file has to be added, because it is not committed: `cd model-pipeline && npm ci && npm run fetch`, copy `source/CarConcept.glb` to `web/public/bench-models/`, run `npm run dev` in `web/` with the stack up, and open <http://localhost:5173/bench>.
@@ -102,13 +115,13 @@ To repeat the before and after comparison, the unoptimised file has to be added,
 
 - **Pins.** A pin stores the name path of a part, a position and a normal in that part's own frame, and the model-space position as a fallback. It is drawn as a child of the part node. It never stores a face or vertex index. Exploded view moves part nodes, so pins move with their parts; both levels of detail share part names and frames, so pins survive the swap; if a later model version lacks the part, the pin falls back to its model-space position and the comment says it was placed on an earlier version. `web/src/viewer/pins.ts`, tested in `pins.test.ts`.
 - **Staying responsive.** Frames are drawn on demand, not continuously. Nothing listens for pointer movement over the model: a click is one ray cast, a drag belongs to the camera. Viewer state lives in its own store, so a live update that re-renders the page (a quote finished reading, a comment arrived) does not touch the scene; a new comment adds one pin and draws one frame. If an interaction stays below about 35 frames a second, the viewer lowers the pixel ratio from 1.5 to 1 to 0.75.
-- **Slow connections.** Preview first, then the full model. Download progress is shown. Model URLs change only with the model version and are cached by the browser as immutable. The mesh decoder is bundled; nothing comes from a CDN, and the page's content security policy allows only its own origin.
+- **Slow connections.** Preview first, then the full model. Download progress is shown. The address of a model file contains the model version: the browser keeps such a file and does not ask for it again, and a revised part gets a new address. An address without the current version is checked with the server every time. The mesh decoder is bundled; nothing comes from a CDN, and the page's content security policy allows only its own origin.
 - **Glass.** The source model's windscreen uses physically based transmission, which makes three.js draw the scene twice per frame. The viewer draws it as plain see-through material instead.
 
 ## Tests
 
 ```sh
-docker compose --profile test run --rm api-test      # 165 tests
+docker compose --profile test run --rm api-test      # 168 tests
 docker compose --profile test run --rm docsvc-test   # 137 tests
 docker compose --profile test run --rm web-test      # 10 tests
 node scripts/smoke.mjs                               # 44 checks against the running stack
@@ -121,7 +134,7 @@ node scripts/smoke.mjs                               # 44 checks against the run
 | Supplier isolation | `api/test/integration/isolation.test.ts` walks every supplier-reachable route as the wrong supplier, including ids in the URL and in the body, files, threads and the WebSocket. `policy.test.ts` checks that every registered route declares who may call it |
 | The three sample workbooks, with their expected flags | `docsvc/tests/test_samples.py` |
 
-Also covered: the RFQ life cycle and quote versions, deadlines and the simulated clock, buyer review and confirmation, the audit chain (including the order of simultaneous changes), award, escalation, and the pin maths.
+Also covered: the RFQ life cycle and quote versions, deadlines and the simulated clock, buyer review and confirmation, the audit chain (including the order of simultaneous changes), award, escalation, how long a browser may keep a model file, and the pin maths.
 
 The files in `contracts/` are the document service's output for the three samples. Both test suites read them, so the API and the document service cannot drift apart without a test failing.
 
@@ -162,7 +175,7 @@ The plan as sent on 20 December is in `docs/plan/`. The reviewers replied on 27 
 | 6. Buyer and supplier workspaces, comparison grid, live status | Built. Got more of the time than planned, as the review asked |
 | 7. 3D viewer, section and exploded view, pinned comments, focus | Built as planned |
 | 8. Plus items | Two finished: model optimisation and live updates. See below |
-| 9. README, click count, 3D measurements, clean-clone run | Done, except the frame-rate measurement on integrated graphics |
+| 9. README, click count, 3D measurements, clean-clone run | Done. The frame rate is measured on a laptop with Apple M5 graphics, not on Intel-class integrated graphics |
 | 10. Part B design document | Separate PDF |
 
 **What the review comments changed**
@@ -200,7 +213,7 @@ How the output was checked:
 - **Rules as tables, tested exhaustively.** The supplier and RFQ state machines are transition tables; a test tries every state and event pair.
 - **Isolation by enumeration.** Every route registers who may call it, and a test fails if a route has no policy. The isolation suite calls every supplier-reachable route as the wrong supplier.
 - **Document service against known files.** The three samples have exact expected flags. The same expectations are checked from the API's side through the contract files.
-- **The real path, not only units.** `scripts/smoke.mjs` runs the whole flow through nginx, the API, MongoDB and the document service. Browser runs with headless Chrome exercised the screens, counted the clicks and took the 3D measurements.
+- **The real path, not only units.** `scripts/smoke.mjs` runs the whole flow through nginx, the API, MongoDB and the document service. Browser runs with headless Chrome exercised the screens, counted the clicks and took the 3D measurements on the virtual machine. The measurements on the laptop were taken by Claude in my own Chrome, through the Claude in Chrome extension, with the stack running on the laptop.
 - **Measurements are measured.** Every number in this README came out of a run, on the hardware named next to it.
 
 ## Limits of this build
