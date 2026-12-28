@@ -2,7 +2,7 @@
 /**
  * End-to-end check against a running stack. Needs Node 22 or newer and nothing else.
  *
- *   docker compose up --build        (in another terminal; wait until it is up)
+ *   docker compose up --build -d     (-d runs it in the background and gives the terminal back)
  *   node scripts/smoke.mjs           (add --keep to leave the data it created in place)
  *
  * It walks the whole path through the same edge the browser uses: create an RFQ, approve, send,
@@ -73,9 +73,43 @@ async function waitForReading(token, rfqId, version) {
 
 const reasonCodes = (field) => field.reasons.map((r) => r.code);
 
+/** Waits up to a minute for the stack, so the script can be started while the containers are still coming up. */
+async function waitForStack() {
+  const giveUpAt = Date.now() + Number(process.env.SMOKE_WAIT_SECONDS ?? 60) * 1000;
+  let last = '';
+  let announced = false;
+  for (;;) {
+    try {
+      const res = await fetch(`${BASE}/api/health`, { signal: AbortSignal.timeout(5000) });
+      const text = await res.text();
+      let body = null;
+      try {
+        body = JSON.parse(text);
+      } catch {
+        // Not JSON: the web server answering while the API behind it is still starting.
+      }
+      if (res.ok && body?.status === 'ok' && body.docsvc === true) return body;
+      last = body ? `the health check answered ${JSON.stringify(body)}` : `the health check answered HTTP ${res.status}`;
+    } catch (err) {
+      last = err.cause?.code === 'ECONNREFUSED' ? 'the connection was refused' : (err.cause?.code ?? err.message);
+    }
+    if (Date.now() >= giveUpAt) {
+      throw new Error(
+        `nothing healthy is answering at ${BASE} (${last}).\n` +
+          '  Start the stack with "docker compose up --build -d" and check that "docker compose ps" shows every service as healthy.\n' +
+          '  Pressing Ctrl+C in a terminal where "docker compose up" is running stops the stack.\n' +
+          '  If the web port is not 8080, run this with BASE_URL=http://localhost:<port>.',
+      );
+    }
+    if (!announced) console.log('Waiting for the stack to answer (up to a minute)...');
+    announced = true;
+    await sleep(2000);
+  }
+}
+
 async function main() {
   console.log(`Checking ${BASE}`);
-  const health = await fetch(`${BASE}/api/health`).then((r) => r.json());
+  const health = await waitForStack();
   check('API, database and document service are up', health.status === 'ok' && health.docsvc === true, JSON.stringify(health));
 
   const buyer = await signIn('buyer@oem.example');

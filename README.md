@@ -19,6 +19,10 @@ docker compose up --build
 
 Then open <http://localhost:8080>. It needs Docker with Compose v2 and ports 8080 and 4000 free (`WEB_PORT=9080 API_PORT=4100 docker compose up --build` uses others). The first start creates the demo data. `docker compose down -v` throws it away.
 
+Add `-d` to run it in the background and keep the terminal: `docker compose up --build -d`, then `docker compose logs -f` for the logs and `docker compose down` to stop. Without `-d`, Ctrl+C in that terminal stops the stack.
+
+If Docker answers `unknown flag: --build`, its Compose plugin is missing. That is common with Colima or a Docker installed from Homebrew alone. Run `brew install docker-compose docker-buildx`, then do what Homebrew prints after the install so that Docker finds the two plugins. `docker compose version` should then print a version.
+
 The sign-in page lists the seeded accounts; one click signs in. The password for all of them is `demo-portal`.
 
 | Account | Role |
@@ -45,7 +49,7 @@ The seed also creates `RFQ-2026-0001` for part `CV-100-A`, sent to Kestrel and N
 7. **Upload a broken workbook.** `samples/broken-not-a-workbook.xlsx` is refused at upload. `samples/broken-truncated.xlsx` is stored, fails with a reason, and the previous version stays in force.
 8. **Audit log.** As the manager, *Audit log*, then *Verify chain*.
 
-`node scripts/smoke.mjs` does all of this from the command line against the running stack: 44 checks, Node 22 or newer, no dependencies. It puts the clock and the demo data back when it is done.
+`node scripts/smoke.mjs` does all of this from the command line against the running stack: 44 checks, Node 22 or newer, no dependencies. Run it in a second terminal, or start the stack with `-d` first. It waits up to a minute for the stack to answer, and puts the clock and the demo data back when it is done.
 
 ## Click count: from the RFQ list to a sent RFQ
 
